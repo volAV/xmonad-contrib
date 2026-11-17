@@ -21,6 +21,7 @@ module XMonad.Util.StickyWindows (
     -- $usage
     sticky,
     stick,
+    stickToScreen,
     unstick,
 ) where
 
@@ -100,6 +101,13 @@ unstick w = unstick' w =<< currentScreen
 -- > , ((modMask, xK_s), withFocused stick)
 stick :: Window -> X ()
 stick w = stick' w =<< currentScreen
+
+-- | Mark the given window as sticky to a specific screen, removing any sticky
+-- association it previously had with another screen.
+stickToScreen :: ScreenId -> Window -> X ()
+stickToScreen sid w =
+    XS.modify $ \(SS ws ss) ->
+        SS ws . M.insertWith S.union sid (S.singleton w) $ M.map (S.delete w) ss
 
 currentScreen :: X ScreenId
 currentScreen = gets $ W.screen . W.current . windowset
